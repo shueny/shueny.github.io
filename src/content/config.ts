@@ -8,6 +8,8 @@ const blog = defineCollection({
       description: z.string(),
       cover: z.string(),
       category: z.string(),
+      // Free-form topic tags (e.g. "Astro", "SEO"). Used for related posts.
+      tags: z.array(z.string()).default([]),
       // Post language — used to filter the blog index by the active locale.
       lang: z.enum(['en', 'zh', 'de']).default('en'),
       draft: z.boolean().default(false),

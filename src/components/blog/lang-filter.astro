@@ -1,0 +1,60 @@
+---
+/**
+ * Shows only the cards ([data-blog-card][data-lang]) in the visitor's active
+ * site language. The language is set before paint (no flash of all locales)
+ * and follows the Navbar's `languagechange` event. If the page has no card in
+ * the active language, every card is shown rather than an empty page.
+ *
+ * All cards stay in the HTML, so crawlers see and follow every post.
+ */
+---
+
+<script is:inline>
+  document.documentElement.setAttribute(
+    'data-blog-lang',
+    (function () {
+      try { return (localStorage.getItem('language') || 'EN').toLowerCase(); } catch (e) { return 'en'; }
+    })()
+  );
+</script>
+<style is:global>
+  html[data-blog-lang='en'] [data-blog-card]:not([data-lang='en']),
+  html[data-blog-lang='zh'] [data-blog-card]:not([data-lang='zh']),
+  html[data-blog-lang='de'] [data-blog-card]:not([data-lang='de']) {
+    display: none !important;
+  }
+  html[data-blog-lang='en'] [data-lang-only]:not([data-lang-only='en']),
+  html[data-blog-lang='zh'] [data-lang-only]:not([data-lang-only='zh']),
+  html[data-blog-lang='de'] [data-lang-only]:not([data-lang-only='de']) {
+    display: none !important;
+  }
+  html:not([data-blog-lang]) [data-lang-only]:not([data-lang-only='en']) {
+    display: none !important;
+  }
+</style>
+<script is:inline>
+  (function () {
+    function apply() {
+      var lang = 'en';
+      try { lang = (localStorage.getItem('language') || 'EN').toLowerCase(); } catch (e) {}
+      var cards = document.querySelectorAll('[data-blog-card]');
+      var hasMatch = Array.prototype.some.call(cards, function (c) {
+        return c.getAttribute('data-lang') === lang;
+      });
+      if (hasMatch) {
+        document.documentElement.setAttribute('data-blog-lang', lang);
+      } else {
+        document.documentElement.removeAttribute('data-blog-lang');
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', apply);
+    } else {
+      apply();
+    }
+    window.addEventListener('languagechange', apply);
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'language') apply();
+    });
+  })();
+</script>

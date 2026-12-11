@@ -15,6 +15,27 @@ export const siteConfig: SiteConfig = {
   },
 };
 
+/**
+ * Pages left over from the starter template (demo docs, sample releases,
+ * placeholder guides, waitlist). They stay reachable but are kept out of the
+ * sitemap and marked noindex so they don't dilute the portfolio in search.
+ */
+export const NOINDEX_PATH_PREFIXES = [
+  '/landing',
+  '/waitlist',
+  '/releases',
+  '/guides',
+  '/docs/documentation',
+  '/docs/getting-started',
+  '/docs/in-progress',
+];
+
+export function isNoindexPath(pathname: string): boolean {
+  return NOINDEX_PATH_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
 export const footerLinks: SidebarNavItem[] = [
   {
     title: 'Portfolio',

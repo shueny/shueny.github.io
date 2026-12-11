@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="SEO audit of a multilingual Astro blog: drafts, RSS, hreflang and structured data">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="1" stop-color="#ffedd5"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#7c2d12" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g fill="#ea580c" opacity="0.12">
+    <circle cx="62" cy="392" r="5"/><circle cx="112" cy="418" r="3"/><circle cx="726" cy="64" r="6"/>
+    <circle cx="762" cy="112" r="3"/><circle cx="690" cy="398" r="4"/><circle cx="92" cy="64" r="4"/>
+  </g>
+
+  <!-- checklist card -->
+  <g filter="url(#soft)"><rect x="70" y="80" width="380" height="290" rx="20" fill="#ffffff"/></g>
+  <rect x="70" y="80" width="380" height="52" rx="20" fill="#ffedd5"/>
+  <rect x="70" y="112" width="380" height="20" fill="#ffedd5"/>
+  <text x="94" y="113" font-family="Outfit, Arial, sans-serif" font-size="17" font-weight="700" fill="#9a3412">Blog SEO audit</text>
+  <g font-family="Outfit, Arial, sans-serif" font-size="16" fill="#1c1917">
+    <g transform="translate(94 160)"><circle cx="10" cy="0" r="10" fill="#ea580c"/><path d="M5 0 l4 4 l7 -8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="32" y="6">Drafts out of the build</text></g>
+    <g transform="translate(94 202)"><circle cx="10" cy="0" r="10" fill="#ea580c"/><path d="M5 0 l4 4 l7 -8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="32" y="6">RSS feed actually generated</text></g>
+    <g transform="translate(94 244)"><circle cx="10" cy="0" r="10" fill="#ea580c"/><path d="M5 0 l4 4 l7 -8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="32" y="6">hreflang for EN · 中文 · DE</text></g>
+    <g transform="translate(94 286)"><circle cx="10" cy="0" r="10" fill="#ea580c"/><path d="M5 0 l4 4 l7 -8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="32" y="6">Canonical, OG, JSON-LD</text></g>
+    <g transform="translate(94 328)"><circle cx="10" cy="0" r="10" fill="#ea580c"/><path d="M5 0 l4 4 l7 -8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="32" y="6">Clean category URLs</text></g>
+  </g>
+
+  <!-- language nodes -->
+  <g font-family="Outfit, Arial, sans-serif" font-weight="700" text-anchor="middle">
+    <line x1="610" y1="120" x2="530" y2="300" stroke="#fdba74" stroke-width="3" stroke-dasharray="6 6"/>
+    <line x1="610" y1="120" x2="690" y2="300" stroke="#fdba74" stroke-width="3" stroke-dasharray="6 6"/>
+    <line x1="530" y1="300" x2="690" y2="300" stroke="#fdba74" stroke-width="3" stroke-dasharray="6 6"/>
+    <g filter="url(#soft)">
+      <circle cx="610" cy="120" r="46" fill="#ea580c"/>
+      <circle cx="530" cy="300" r="46" fill="#ffffff"/>
+      <circle cx="690" cy="300" r="46" fill="#ffffff"/>
+    </g>
+    <text x="610" y="128" font-size="24" fill="#ffffff">EN</text>
+    <text x="530" y="308" font-size="22" fill="#9a3412" font-family="'Noto Sans TC', 'PingFang TC', sans-serif">中文</text>
+    <text x="690" y="308" font-size="24" fill="#9a3412">DE</text>
+    <text x="610" y="400" font-size="15" fill="#9a3412" font-weight="600">rel="alternate" hreflang</text>
+  </g>
+</svg>

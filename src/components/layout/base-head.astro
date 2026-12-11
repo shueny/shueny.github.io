@@ -1,5 +1,5 @@
 ---
-import { siteConfig } from "@/config/site";
+import { siteConfig, isNoindexPath } from "@/config/site";
 import "@/styles/globals.css";
 import { ViewTransitions } from "astro:transitions";
 import { SEO } from "astro-seo";
@@ -29,9 +29,11 @@ const {
   modifiedTime,
   author = siteConfig.author || siteConfig.name,
   tags = [],
-  noindex = false,
+  noindex: noindexProp = false,
   nofollow = false,
 } = Astro.props;
+
+const noindex = noindexProp || isNoindexPath(Astro.url.pathname);
 
 // Construct full image URL
 const imageURL = image.startsWith("http") 
@@ -165,6 +167,8 @@ const pageTitle = title
   title={pageTitle}
   description={description}
   canonical={canonicalURL.toString()}
+  noindex={noindex}
+  nofollow={nofollow}
   openGraph={{
     basic: {
       title: title || "Shueny's Portfolio",
@@ -207,8 +211,6 @@ const pageTitle = title
         name: "google-site-verification",
         content: "XJZuarIE-FwHruVx1m1r9e96aPCtrRbzphkkUU0-G1I",
       },
-      ...(noindex ? [{ name: "robots", content: "noindex" }] : []),
-      ...(nofollow ? [{ name: "robots", content: "nofollow" }] : []),
     ],
   }}
 />

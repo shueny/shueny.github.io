@@ -1,0 +1,97 @@
+---
+import type { BlogPost, BlogLang } from '@/lib/blog';
+import { formatDate, readingTime, readingTimeLabel } from '@/lib/blog';
+
+interface Props {
+  post: BlogPost;
+  variant?: 'default' | 'featured' | 'compact';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, variant = 'default', headingLevel = 'h2' } = Astro.props;
+const lang = post.data.lang as BlogLang;
+const minutes = readingTime(post.body);
+const Heading = headingLevel;
+const featured = variant === 'featured';
+const compact = variant === 'compact';
+---
+
+<a
+  href={`/blog/${post.slug}/`}
+  data-blog-card
+  data-lang={lang}
+  lang={lang === 'zh' ? 'zh-Hant' : lang}
+  class:list={[
+    'group relative flex h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-custom-accent',
+    featured ? 'flex-col md:flex-row gap-8 md:gap-12 md:items-center' : 'flex-col',
+  ]}
+>
+  {post.data.draft && (
+    <span class="absolute top-2 right-2 z-10 bg-yellow-400 text-stone-900 text-[10px] font-bold px-2 py-1 rounded shadow-sm">
+      DRAFT
+    </span>
+  )}
+
+  {post.data.cover && !compact && (
+    <div
+      class:list={[
+        'overflow-hidden rounded-xl bg-stone-100 shadow-sm border border-stone-200/60',
+        featured ? 'aspect-[16/10] md:w-[55%] shrink-0' : 'aspect-[16/10] mb-6',
+      ]}
+    >
+      <img
+        src={post.data.cover}
+        alt=""
+        loading={featured ? 'eager' : 'lazy'}
+        decoding="async"
+        width="800"
+        height="500"
+        class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+      />
+    </div>
+  )}
+
+  <div class="flex flex-col flex-grow">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 text-xs font-medium uppercase tracking-wider text-custom-secondary/70">
+      <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+      <span aria-hidden="true" class="w-1 h-1 rounded-full bg-custom-accent/60"></span>
+      <span>{readingTimeLabel(minutes, lang)}</span>
+      {!compact && (
+        <>
+          <span aria-hidden="true" class="w-1 h-1 rounded-full bg-custom-accent/60"></span>
+          <span class="text-custom-accent">{post.data.category}</span>
+        </>
+      )}
+    </div>
+
+    <Heading
+      class:list={[
+        'font-serif font-bold text-custom-primary group-hover:text-custom-accent transition-colors leading-tight',
+        featured ? 'text-3xl md:text-4xl mb-4' : compact ? 'text-lg mb-2' : 'text-2xl mb-3',
+      ]}
+    >
+      {post.data.title}
+    </Heading>
+
+    {post.data.description && !compact && (
+      <p class:list={['text-custom-secondary font-light leading-relaxed', featured ? 'text-base md:text-lg line-clamp-4' : 'text-sm line-clamp-3']}>
+        {post.data.description}
+      </p>
+    )}
+
+    {post.data.tags.length > 0 && !compact && (
+      <ul class="mt-4 flex flex-wrap gap-2" aria-label="Tags">
+        {post.data.tags.slice(0, 4).map((tag) => (
+          <li class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-stone-200 text-custom-secondary">#{tag}</li>
+        ))}
+      </ul>
+    )}
+
+    {featured && (
+      <span class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-custom-accent">
+        {lang === 'zh' ? '閱讀全文' : lang === 'de' ? 'Weiterlesen' : 'Read the article'}
+        <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+      </span>
+    )}
+  </div>
+</a>

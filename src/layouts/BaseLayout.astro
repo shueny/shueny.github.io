@@ -35,7 +35,7 @@ const imageURL = image.startsWith("http")
 ---
 
 <!DOCTYPE html>
-<html lang="zh-TW" class="scroll-smooth snap-y snap-proximity scroll-pt-32">
+<html lang="en" class="scroll-smooth snap-y snap-proximity scroll-pt-32">
   <head>
     <!-- Critical Theme Script - prevents FOUC -->
     <script is:inline>
@@ -110,6 +110,9 @@ const imageURL = image.startsWith("http")
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="Shueny — Blog" href="https://shueny.github.io/rss.xml" />
     <meta name="theme-color" content="#fff7ed" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
     
@@ -119,7 +122,7 @@ const imageURL = image.startsWith("http")
       canonical={canonicalURL.toString()}
       openGraph={{
         basic: {
-          title: "Shueny's Portfolio",
+          title: title,
           type: "website",
           image: imageURL,
           url: Astro.url.toString(),
@@ -131,7 +134,7 @@ const imageURL = image.startsWith("http")
         optional: {
           description: description,
           siteName: siteConfig.name,
-          locale: siteConfig.locale || "zh_TW",
+          locale: "en_US",
         },
       }}
       twitter={{
@@ -152,13 +155,15 @@ const imageURL = image.startsWith("http")
           "url": siteConfig.url,
           "name": siteConfig.name,
           "description": siteConfig.description,
-          "inLanguage": siteConfig.locale || "zh-TW"
+          "inLanguage": ["en", "zh-Hant", "de"]
         },
         {
           "@type": "Person",
           "@id": `${siteConfig.url}#person`,
           "name": siteConfig.author,
           "url": siteConfig.url,
+          "jobTitle": "Senior Frontend Engineer",
+          "knowsAbout": ["Frontend Architecture", "React", "TypeScript", "Astro", "Web Performance", "Web Security", "AI Integration", "SEO"],
           "image": imageURL,
           "sameAs": [
             siteConfig.links?.github,

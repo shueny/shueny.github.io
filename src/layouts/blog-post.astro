@@ -1,142 +1,232 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { Image } from "astro:assets";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import "@/styles/globals.css";
-import "@/styles/prose.css";
-import { siteConfig } from "@/config/site";
-import LuckyDuckIsland from "@/components/islands/LuckyDuckIsland";
+import type { MarkdownHeading } from 'astro';
+import { Image } from 'astro:assets';
+import BlogShell from '@/layouts/blog-shell.astro';
+import PostCard from '@/components/blog/post-card.astro';
+import LuckyDuckIsland from '@/components/islands/LuckyDuckIsland';
+import '@/styles/prose.css';
+import { siteConfig } from '@/config/site';
+import {
+  LANG_LABELS,
+  LANG_TAGS,
+  absoluteUrl,
+  categorySlug,
+  formatDate,
+  getAdjacentPosts,
+  getAlternates,
+  getPublishedPosts,
+  getRelatedPosts,
+  readingTime,
+  readingTimeLabel,
+  type BlogLang,
+  type BlogPost,
+} from '@/lib/blog';
 
-type Props = CollectionEntry<"blog">["data"] & {
-  slug?: string;
-};
+interface Props {
+  post: BlogPost;
+  headings: MarkdownHeading[];
+}
 
-const { title, description, pubDate, updatedDate, cover, category } = Astro.props;
-const slug = Astro.props.slug;
+const { post, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, cover, category, tags, draft } = post.data;
+const slug = post.slug;
+const lang = post.data.lang as BlogLang;
+const minutes = readingTime(post.body);
+
+const allPosts = await getPublishedPosts();
+const related = getRelatedPosts(post, allPosts);
+const { newer, older } = getAdjacentPosts(post, allPosts);
+
+// Translations of this post that are actually published.
+const publishedSlugs = new Set(allPosts.map((p) => p.slug));
+const alternates = getAlternates(slug).filter((a) => publishedSlugs.has(a.slug));
+const otherLanguages = alternates.filter((a) => a.slug !== slug);
+const hreflang = alternates.length > 1
+  ? [
+      ...alternates.map((a) => ({ hreflang: LANG_TAGS[a.lang].html, href: `/blog/${a.slug}/` })),
+      {
+        hreflang: 'x-default',
+        href: `/blog/${(alternates.find((a) => a.lang === 'en') ?? alternates[0]).slug}/`,
+      },
+    ]
+  : [];
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const t = {
+  en: { toc: 'On this page', back: 'All posts', share: 'Share', copy: 'Copy link', copied: 'Copied!', related: 'Keep reading', newer: 'Newer', older: 'Older', also: 'Also available in', updated: 'Updated' },
+  zh: { toc: '本頁目錄', back: '所有文章', share: '分享', copy: '複製連結', copied: '已複製！', related: '延伸閱讀', newer: '較新', older: '較舊', also: '其他語言版本', updated: '更新於' },
+  de: { toc: 'Auf dieser Seite', back: 'Alle Beiträge', share: 'Teilen', copy: 'Link kopieren', copied: 'Kopiert!', related: 'Weiterlesen', newer: 'Neuer', older: 'Älter', also: 'Auch verfügbar auf', updated: 'Aktualisiert' },
+}[lang];
+
+const url = new URL(`/blog/${slug}/`, Astro.site ?? siteConfig.url).toString();
+const imageURL = absoluteUrl(cover || siteConfig.ogImage, Astro.site ?? siteConfig.url);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: title,
+    description,
+    image: imageURL,
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    datePublished: pubDate.toISOString(),
+    dateModified: (updatedDate ?? pubDate).toISOString(),
+    inLanguage: LANG_TAGS[lang].html,
+    articleSection: category,
+    keywords: tags.length ? tags.join(', ') : undefined,
+    timeRequired: `PT${minutes}M`,
+    author: {
+      '@type': 'Person',
+      name: siteConfig.author,
+      url: siteConfig.url,
+      sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
+    },
+    publisher: { '@type': 'Person', name: siteConfig.author, url: siteConfig.url },
+    isPartOf: { '@type': 'Blog', '@id': `${siteConfig.url}blog/#blog` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteConfig.url },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteConfig.url}blog/` },
+      { '@type': 'ListItem', position: 3, name: category, item: `${siteConfig.url}blog/category/${categorySlug(category)}/` },
+      { '@type': 'ListItem', position: 4, name: title, item: url },
+    ],
+  },
+];
 
 // Embed the live interactive prototype on the Lucky Duck case-study posts.
-const isLuckyDuck = (slug ?? "").startsWith("lucky-duck-rewards-platform");
-
-const formattedDate = pubDate.toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const isLuckyDuck = slug.startsWith('lucky-duck-rewards-platform');
+const shareX = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+const shareLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 ---
 
-<html lang="en" class="scroll-smooth">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{title} | Shueny</title>
-    <meta name="description" content={description} />
-    
-    {/* Fonts */}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-      rel="preload"
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
-      as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
-    <script is:inline>
-      (function() {
-        var link = document.querySelector('link[rel="preload"][as="style"][href*="fonts.googleapis.com"]');
-        if (link && !link.onload) {
-          var fallback = document.createElement('link');
-          fallback.rel = 'stylesheet';
-          fallback.href = link.href;
-          document.head.appendChild(fallback);
-        }
-      })();
-    </script>
+<BlogShell
+  htmlLang={LANG_TAGS[lang].html}
+  title={title}
+  description={description}
+  image={imageURL}
+  type="article"
+  ogLocale={LANG_TAGS[lang].og}
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+  section={category}
+  tags={tags}
+  noindex={draft}
+  alternates={hreflang}
+  jsonLd={jsonLd}
+>
+  <div
+    id="reading-progress"
+    aria-hidden="true"
+    class="fixed top-0 left-0 h-[3px] w-full origin-left scale-x-0 bg-custom-accent z-[60] motion-safe:transition-transform"
+  ></div>
 
-    <!-- JSON-LD Structured Data for Blog Post -->
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      "headline": title,
-      "description": description,
-      "image": cover ? new URL(cover, Astro.site || siteConfig.url).toString() : undefined,
-      "datePublished": pubDate ? pubDate.toISOString() : undefined,
-      "dateModified": updatedDate ? updatedDate.toISOString() : (pubDate ? pubDate.toISOString() : undefined),
-      "author": {
-        "@type": "Person",
-        "name": siteConfig.author,
-        "url": siteConfig.url
-      }
-    })} />
-  </head>
-  
-  <body class="bg-surface text-custom-primary font-sans antialiased selection:bg-orange-100 selection:text-custom-accent">
-    
-    <Navbar client:load />
+  <article class="container mx-auto px-4 md:px-8 max-w-6xl">
+    <header class="max-w-3xl mx-auto text-center mb-12 animate-fade-in-up">
+      <nav aria-label="Breadcrumb" class="mb-6 text-xs font-bold tracking-[0.2em] uppercase text-custom-secondary/70">
+        <a href="/blog/" class="hover:text-custom-accent transition-colors">Blog</a>
+        <span aria-hidden="true" class="mx-2">/</span>
+        <a href={`/blog/category/${categorySlug(category)}/`} class="text-custom-accent hover:underline">{category}</a>
+      </nav>
 
-    <main class="pt-32 pb-24 min-h-screen">
-      <article class="w-[90vw] lg:w-[70vw] mx-auto bg-white rounded-2xl px-6 md:px-12 py-8 md:py-12">
-        {/* Header (與原本保持一致) */}
-        <div class="text-center mb-16 animate-fade-in-up">
-          <div class="flex items-center justify-center gap-3 mb-6">
-            <span class="h-[1px] w-8 bg-custom-accent/40"></span>
-            <span class="text-xs font-bold tracking-[0.2em] text-custom-accent uppercase">
-              {category} • {formattedDate}
-            </span>
-            <span class="h-[1px] w-8 bg-custom-accent/40"></span>
-          </div>
-          <h1 class="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-custom-primary leading-tight mb-8" transition:name={`title-${slug}`}>
-            {title}
-          </h1>
-          {cover && (
-            <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-2xl shadow-custom-primary/5 mt-8 border border-stone-100" transition:name={`img-${slug}`}>
-              <Image class="w-full h-full object-cover" width={1200} height={630} src={cover} alt={title} />
-            </div>
-          )}
-        </div>
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-custom-primary leading-tight mb-6">
+        {title}
+      </h1>
 
-        {/* Content */}
-        <div class="animate-fade-in-up delay-100">
-          <div class="
-            prose prose-lg max-w-none
-            prose-headings:font-serif prose-headings:text-custom-primary
-            prose-h1:font-bold prose-h1:font-extrabold
-            prose-h2:font-bold prose-h2:font-bold
-            prose-h3:font-semibold prose-h4:font-semibold
-            prose-p:text-custom-secondary prose-p:leading-relaxed prose-p:font-light
-            prose-strong:text-custom-primary prose-strong:font-semibold
-            prose-a:text-custom-accent prose-a:no-underline hover:prose-a:text-custom-accent/80 prose-a:transition-colors
-            prose-blockquote:border-l-custom-accent prose-blockquote:bg-surfaceDark/30 prose-blockquote:italic prose-blockquote:text-custom-secondary
-            
-            /* 👇 這裡移除了 prose-pre:bg-[#1c1917] 等顏色設定 
-              因為我們已經在 globals.css 裡用 CSS 定義了編輯器樣式
-              移除這些 class 可以讓 Astro 的 Shiki 語法高亮顏色正確顯示
-            */
-            prose-pre:shadow-2xl 
-            
-            prose-code:text-custom-accent prose-code:bg-surfaceDark/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:before:content-none prose-code:after:content-none
-            prose-img:rounded-xl prose-img:shadow-lg prose-img:border prose-img:border-custom-muted/30
-            prose-li:marker:text-custom-accent
-            prose-hr:border-custom-muted/40
-            prose-table:w-full prose-table:border-collapse
-          ">
+      {description && (
+        <p class="text-lg md:text-xl text-custom-secondary font-light leading-relaxed mb-6">{description}</p>
+      )}
+
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-custom-secondary">
+        <span class="font-medium text-custom-primary">{siteConfig.author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate, lang)}</time>
+        {updatedDate && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{t.updated} <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, lang)}</time></span>
+          </>
+        )}
+        <span aria-hidden="true">·</span>
+        <span>{readingTimeLabel(minutes, lang)}</span>
+      </div>
+
+      {tags.length > 0 && (
+        <ul class="mt-5 flex flex-wrap justify-center gap-2" aria-label="Tags">
+          {tags.map((tag) => (
+            <li class="text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-stone-200 text-custom-secondary">#{tag}</li>
+          ))}
+        </ul>
+      )}
+
+      {otherLanguages.length > 0 && (
+        <p class="mt-5 text-sm text-custom-secondary">
+          {t.also}:{' '}
+          {otherLanguages.map((a, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={`/blog/${a.slug}/`} hreflang={LANG_TAGS[a.lang].html} lang={LANG_TAGS[a.lang].html} class="font-medium text-custom-accent hover:underline">
+                {LANG_LABELS[a.lang]}
+              </a>
+            </>
+          ))}
+        </p>
+      )}
+    </header>
+
+    {cover && (
+      <div class="relative w-full max-w-5xl mx-auto aspect-video rounded-2xl overflow-hidden shadow-2xl shadow-custom-primary/5 mb-12 border border-stone-100">
+        <Image class="w-full h-full object-cover" width={1200} height={675} src={cover} alt="" loading="eager" />
+      </div>
+    )}
+
+    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12 xl:gap-16">
+      <div class="min-w-0">
+        {toc.length > 2 && (
+          <details class="lg:hidden mb-8 rounded-xl border border-stone-200 bg-white/80 px-5 py-4">
+            <summary class="cursor-pointer font-semibold text-custom-primary">{t.toc}</summary>
+            <ol class="mt-3 space-y-2 text-sm">
+              {toc.map((h) => (
+                <li class:list={[h.depth === 3 && 'pl-4']}>
+                  <a href={`#${h.slug}`} class="text-custom-secondary hover:text-custom-accent">{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+
+        <div class="bg-white rounded-2xl px-5 sm:px-8 md:px-12 py-8 md:py-12 shadow-sm border border-stone-100">
+          <div
+            id="post-content"
+            class="
+              prose prose-lg max-w-none
+              prose-headings:font-serif prose-headings:text-custom-primary prose-headings:scroll-mt-28
+              prose-h1:font-extrabold prose-h2:font-bold
+              prose-h3:font-semibold prose-h4:font-semibold
+              prose-p:text-custom-secondary prose-p:leading-relaxed prose-p:font-light
+              prose-strong:text-custom-primary prose-strong:font-semibold
+              prose-a:text-custom-accent prose-a:no-underline hover:prose-a:text-custom-accent/80 prose-a:transition-colors
+              prose-blockquote:border-l-custom-accent prose-blockquote:bg-surfaceDark/30 prose-blockquote:italic prose-blockquote:text-custom-secondary
+              prose-pre:shadow-2xl
+              prose-code:text-custom-accent prose-code:bg-surfaceDark/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:before:content-none prose-code:after:content-none
+              prose-img:rounded-xl prose-img:shadow-lg prose-img:border prose-img:border-custom-muted/30
+              prose-li:marker:text-custom-accent
+              prose-hr:border-custom-muted/40
+              prose-table:w-full prose-table:border-collapse
+            "
+          >
             <slot />
           </div>
 
           {isLuckyDuck && (
             <section class="mt-16 pt-12 border-t border-custom-muted/40">
-              <span class="text-custom-accent font-bold tracking-widest text-xs uppercase mb-2 block">
-                Live Demo
-              </span>
-              <h2 class="text-2xl md:text-3xl font-serif font-bold text-custom-primary mb-3">
-                Try the prototype
-              </h2>
+              <span class="text-custom-accent font-bold tracking-widest text-xs uppercase mb-2 block">Live Demo</span>
+              <h2 class="text-2xl md:text-3xl font-serif font-bold text-custom-primary mb-3">Try the prototype</h2>
               <p class="text-custom-secondary font-light mb-8 max-w-xl">
                 The full primary flow, right here — create an account, claim a reward,
                 and watch it land in your portfolio. Toggle the site theme to see the
@@ -146,16 +236,155 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
             </section>
           )}
 
-          <div class="mt-20 pt-10 border-t border-custom-muted/40 flex justify-between items-center">
-            <a href="/blog" class="group inline-flex items-center gap-2 text-custom-secondary hover:text-custom-accent transition-colors font-medium text-sm tracking-wide uppercase">
-              <>
-                <span class="transform group-hover:-translate-x-1 transition-transform">←</span> Back to All Posts
-              </>
+          <footer class="mt-16 pt-8 border-t border-custom-muted/40 flex flex-wrap items-center justify-between gap-4">
+            <a href="/blog/" class="group inline-flex items-center gap-2 text-custom-secondary hover:text-custom-accent transition-colors font-medium text-sm tracking-wide uppercase">
+              <span aria-hidden="true" class="transform group-hover:-translate-x-1 transition-transform">←</span> {t.back}
             </a>
-          </div>
+            <div class="flex items-center gap-2 text-sm">
+              <span class="text-custom-secondary mr-1">{t.share}:</span>
+              <a href={shareX} target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full border border-stone-200 hover:border-custom-accent hover:text-custom-accent transition-colors">X</a>
+              <a href={shareLinkedIn} target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full border border-stone-200 hover:border-custom-accent hover:text-custom-accent transition-colors">LinkedIn</a>
+              <button type="button" data-copy-link={url} data-copied-label={t.copied} class="px-3 py-1.5 rounded-full border border-stone-200 hover:border-custom-accent hover:text-custom-accent transition-colors">{t.copy}</button>
+            </div>
+          </footer>
         </div>
-      </article>
-    </main>
-    <Footer client:visible />
-  </body>
-</html>
+
+        {(newer || older) && (
+          <nav aria-label="More posts" class="mt-10 grid gap-4 sm:grid-cols-2">
+            {older ? (
+              <a href={`/blog/${older.slug}/`} class="group rounded-xl border border-stone-200 bg-white/70 p-5 hover:border-custom-accent transition-colors">
+                <span class="text-xs uppercase tracking-widest text-custom-secondary/70">← {t.older}</span>
+                <span class="mt-1 block font-serif font-bold text-custom-primary group-hover:text-custom-accent">{older.data.title}</span>
+              </a>
+            ) : <span />}
+            {newer && (
+              <a href={`/blog/${newer.slug}/`} class="group rounded-xl border border-stone-200 bg-white/70 p-5 text-right hover:border-custom-accent transition-colors">
+                <span class="text-xs uppercase tracking-widest text-custom-secondary/70">{t.newer} →</span>
+                <span class="mt-1 block font-serif font-bold text-custom-primary group-hover:text-custom-accent">{newer.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </div>
+
+      {toc.length > 2 && (
+        <aside class="hidden lg:block" aria-label={t.toc}>
+          <nav class="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2">
+            <p class="text-xs font-bold uppercase tracking-widest text-custom-primary mb-4">{t.toc}</p>
+            <ol class="space-y-2 text-sm border-l border-stone-200" id="toc">
+              {toc.map((h) => (
+                <li>
+                  <a
+                    href={`#${h.slug}`}
+                    data-toc-link={h.slug}
+                    class:list={[
+                      'block -ml-px border-l-2 border-transparent py-0.5 text-custom-secondary hover:text-custom-accent transition-colors leading-snug',
+                      h.depth === 3 ? 'pl-7 text-[13px]' : 'pl-4',
+                    ]}
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </aside>
+      )}
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section aria-labelledby="related-heading" class="container mx-auto px-4 md:px-8 max-w-6xl mt-24">
+      <h2 id="related-heading" class="text-2xl md:text-3xl font-serif font-bold text-custom-primary mb-10">{t.related}</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {related.map((p) => <PostCard post={p} headingLevel="h3" />)}
+      </div>
+    </section>
+  )}
+
+  <script is:inline>
+    (function () {
+      // Reading progress bar
+      var bar = document.getElementById('reading-progress');
+      var content = document.getElementById('post-content');
+      if (bar && content) {
+        var ticking = false;
+        var update = function () {
+          var rect = content.getBoundingClientRect();
+          var total = rect.height - window.innerHeight;
+          var p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
+          bar.style.transform = 'scaleX(' + p + ')';
+          ticking = false;
+        };
+        window.addEventListener('scroll', function () {
+          if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+      }
+
+      // Active heading in the table of contents
+      var links = document.querySelectorAll('[data-toc-link]');
+      if (links.length && 'IntersectionObserver' in window) {
+        var byId = {};
+        links.forEach(function (l) { byId[l.getAttribute('data-toc-link')] = l; });
+        var setActive = function (id) {
+          links.forEach(function (l) {
+            var on = l.getAttribute('data-toc-link') === id;
+            l.classList.toggle('!text-custom-accent', on);
+            l.classList.toggle('!border-custom-accent', on);
+            if (on) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current');
+          });
+        };
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) setActive(e.target.id); });
+        }, { rootMargin: '-15% 0px -70% 0px' });
+        Object.keys(byId).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) io.observe(el);
+        });
+      }
+
+      // Copy buttons on code blocks
+      document.querySelectorAll('#post-content pre').forEach(function (pre) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = 'Copy';
+        btn.setAttribute('aria-label', 'Copy code to clipboard');
+        btn.addEventListener('click', function () {
+          var code = pre.querySelector('code');
+          var text = (code || pre).innerText;
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+          });
+        });
+        var wrap = document.createElement('div');
+        wrap.className = 'code-block';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        wrap.appendChild(btn);
+      });
+
+      // Wide tables scroll horizontally inside the card
+      document.querySelectorAll('#post-content table').forEach(function (table) {
+        if (table.parentElement && table.parentElement.classList.contains('table-scroll')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'table-scroll';
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
+
+      // Copy link
+      document.querySelectorAll('[data-copy-link]').forEach(function (btn) {
+        var label = btn.textContent;
+        btn.addEventListener('click', function () {
+          navigator.clipboard.writeText(btn.getAttribute('data-copy-link')).then(function () {
+            btn.textContent = btn.getAttribute('data-copied-label');
+            setTimeout(function () { btn.textContent = label; }, 1600);
+          });
+        });
+      });
+    })();
+  </script>
+</BlogShell>

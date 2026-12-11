@@ -50,6 +50,10 @@ const POST_GROUPS: PostVariants[] = [
     de: 'seo-content-prioritization-ai-search-de',
   },
   {
+    en: 'multilingual-astro-blog-seo-audit',
+    zh: 'multilingual-astro-blog-seo-audit-zh',
+  },
+  {
     en: 'frontend-security',
     zh: 'frontend-security-zh',
     de: 'frontend-security-de',

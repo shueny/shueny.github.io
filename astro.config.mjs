@@ -6,6 +6,18 @@ import tailwind from '@astrojs/tailwind';
 
 import icon from 'astro-icon';
 
+// Keep in sync with NOINDEX_PATH_PREFIXES in src/config/site.ts (template
+// leftovers that are reachable but should not be indexed).
+const NOINDEX_PATH_PREFIXES = [
+  '/landing',
+  '/waitlist',
+  '/releases',
+  '/guides',
+  '/docs/documentation',
+  '/docs/getting-started',
+  '/docs/in-progress',
+];
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://shueny.github.io',
@@ -19,7 +31,22 @@ export default defineConfig({
       gfm: true,
     }),
     icon(),
-    sitemap(),
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return !NOINDEX_PATH_PREFIXES.some(
+          (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+        );
+      },
+      serialize(item) {
+        const { pathname } = new URL(item.url);
+        if (pathname === '/') return { ...item, changefreq: 'weekly', priority: 1.0 };
+        if (pathname === '/blog/') return { ...item, changefreq: 'weekly', priority: 0.9 };
+        if (pathname.startsWith('/blog/category/')) return { ...item, changefreq: 'weekly', priority: 0.5 };
+        if (pathname.startsWith('/blog/')) return { ...item, changefreq: 'monthly', priority: 0.8 };
+        return { ...item, changefreq: 'monthly', priority: 0.6 };
+      },
+    }),
     react(),
     tailwind({
       applyBaseStyles: false,
