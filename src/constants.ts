@@ -172,6 +172,42 @@ export const EXPERIENCE_DATA: Experience[] = [
 
 export const PROJECTS_DATA: Project[] = [
   {
+    id: 'p-photo3d',
+    title: "Photo 3D — Landscape Parallax in the Browser",
+    description: "Turns one landscape photo into a 2.5D video with a moving camera. AI depth estimation and WebGL2 rendering run entirely on your device; the photo is never uploaded.",
+    tags: ["React 19", "WebGL2", "Depth Anything V2", "Transformers.js", "Web Worker", "Playwright"],
+    image: getAssetUrl('images/photo-3d-cover.webp'),
+    banner: getAssetUrl('images/photo-3d-cover.webp'),
+    gallery: [
+      getAssetUrl('images/photo-3d-cover.webp'),
+      getAssetUrl('images/photo-3d-gallery-1.webp'),
+      getAssetUrl('images/photo-3d-gallery-2.webp'),
+    ],
+    link: 'https://photo-3d.vercel.app',
+    isNew: true,
+    visualDescription: "A landscape photo moving in 2.5D inside the tool.",
+    category: 'frontend',
+    domains: ["ai", "consumer"],
+  },
+  {
+    id: 'p-scan-inventory',
+    title: "Scan Inventory — Plant Point Clouds to Reviewable Objects",
+    description: "A web platform that streams a 151.9M-point laser scan of an industrial plant in the browser, lists its objects and checks them against the P&ID in a review queue.",
+    tags: ["Three.js", "Potree", "React", "FastAPI", "PostgreSQL", "Python", "Playwright"],
+    image: getAssetUrl('images/blog/scan-inventory-overview.jpg'),
+    banner: getAssetUrl('images/blog/scan-inventory-overview.jpg'),
+    gallery: [
+      getAssetUrl('images/blog/scan-inventory-overview.jpg'),
+      getAssetUrl('images/blog/scan-inventory-object.jpg'),
+      getAssetUrl('images/blog/scan-inventory-review-queue.jpg'),
+    ],
+    link: '/blog/scan-inventory-point-cloud/',
+    isNew: true,
+    visualDescription: "Industrial plant point cloud coloured by class, with inventory and review panels. Data: NORA, CC BY 4.0.",
+    category: 'fullstack',
+    domains: ["data", "enterprise"],
+  },
+  {
     id: 'p-gcd-angela',
     title: 'Global Career Discovery — Brand Website',
     description:
