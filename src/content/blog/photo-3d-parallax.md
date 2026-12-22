@@ -21,7 +21,7 @@ draft: false
 
 <video controls playsinline preload="metadata" poster="/images/blog/photo-3d-cover.jpg" src="/videos/photo-3d-promo.mp4" style="width:100%;border-radius:12px"></video>
 
-*A 70-second screen walkthrough with two of my own photos: a canal in Colmar and a Christmas market under a viaduct. The GPS tag for the mini map was added for the demo.*
+*A 30-second walkthrough with English narration, using two of my own photos from Colmar and a Christmas market under a viaduct. The GPS tag for the mini map was added for the demo.*
 
 ## Why I built it
 
