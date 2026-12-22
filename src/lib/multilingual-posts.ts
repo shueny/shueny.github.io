@@ -18,6 +18,11 @@ export type MultilingualPostMap = Record<string, PostVariants>;
 
 const POST_GROUPS: PostVariants[] = [
   {
+    en: 'photo-3d-story',
+    zh: 'photo-3d-story-zh',
+    de: 'photo-3d-story-de',
+  },
+  {
     en: 'photo-3d-parallax',
     zh: 'photo-3d-parallax-zh',
     de: 'photo-3d-parallax-de',
