@@ -21,7 +21,7 @@ draft: false
 
 <video controls playsinline preload="metadata" poster="/images/blog/photo-3d-cover.jpg" src="/videos/photo-3d-promo.mp4" style="width:100%;border-radius:12px"></video>
 
-*A 40-second tour of the tool. Photo: my own shot of the aurora in Yellowknife; its GPS tag was added for the map demo.*
+*A 70-second screen walkthrough with two of my own photos: a canal in Colmar and a Christmas market under a viaduct. The GPS tag for the mini map was added for the demo.*
 
 ## Why I built it
 

@@ -21,7 +21,7 @@ draft: false
 
 <video controls playsinline preload="metadata" poster="/images/blog/photo-3d-cover.jpg" src="/videos/photo-3d-promo.mp4" style="width:100%;border-radius:12px"></video>
 
-*40 秒看完功能。照片是我在黃刀鎮拍的極光；為了示範小地圖，另外補上了 GPS 標籤。*
+*70 秒的網頁操作示範，用的是我拍的兩張照片：科爾馬的運河與高架橋下的聖誕市集。小地圖用的 GPS 標籤是為示範補上的。*
 
 ## 為什麼要做
 

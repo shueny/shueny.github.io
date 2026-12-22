@@ -21,7 +21,7 @@ draft: false
 
 <video controls playsinline preload="metadata" poster="/images/blog/photo-3d-cover.jpg" src="/videos/photo-3d-promo.mp4" style="width:100%;border-radius:12px"></video>
 
-*Das Werkzeug in 40 Sekunden. Foto: mein eigenes Polarlicht-Bild aus Yellowknife; das GPS-Tag wurde für die Karte ergänzt.*
+*Bildschirmvorführung in 70 Sekunden mit zwei eigenen Fotos: ein Kanal in Colmar und ein Weihnachtsmarkt unter einem Viadukt. Das GPS-Tag für die Minikarte wurde für die Demo ergänzt.*
 
 ## Warum
 
