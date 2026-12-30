@@ -38,6 +38,8 @@ const imageURL = image.startsWith("http")
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth snap-y snap-proximity scroll-pt-32">
   <head>
+    <!-- charset must sit in the first 1024 bytes, or browsers fall back to windows-1252 -->
+    <meta charset="UTF-8" />
     <!--
       The portfolio is designed light-only (cream background, no theme toggle).
       Following the OS dark setting used to add `.dark`, which swapped the text
@@ -106,7 +108,6 @@ const imageURL = image.startsWith("http")
       .bg-surface { background-color: var(--bg-critical); }
     </style>
     
-    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

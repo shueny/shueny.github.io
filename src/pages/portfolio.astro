@@ -7,7 +7,6 @@ import TypeWriter from "@/components/ui/type-writer";
 import { Spinner } from "@/components/ui/spinner";
 import { SocialIcons } from "@/components/ui/social-icons";
 import { Icons } from "@/icons";
-import { Toaster } from "@/components/ui/sonner";
 import ErrorHandler from "@/components/error-handler";
 import PortfolioCarousel from "@/components/ui/portfolio-carousel";
 import ProjectsCard from "@/components/ui/projects-card";
@@ -36,16 +35,19 @@ const data = portfolioData as unknown as Portfolio;
 const error = undefined;
 ---
 
-<Toaster richColors closeButton position="top-right" />
-<ErrorHandler error={error} client:load />
-
-{!error && !data && (
-  <div class="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-    <Spinner className="w-8 h-8" />
-  </div>
-)}
-
 <MainLayout title="Portfolio" description="Shueny's experiences">
+  <!-- Keep everything inside MainLayout: markup emitted before <html>/<head>
+       pushes <meta charset> past the first 1024 bytes, the browser then
+       decodes the page as windows-1252 and React hydration fails on the
+       mis-decoded &nbsp; characters. Toasts use the Toaster in base-layout. -->
+  <ErrorHandler error={error} client:load />
+
+  {!error && !data && (
+    <div class="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+      <Spinner className="w-8 h-8" />
+    </div>
+  )}
+
   <div class="parallax-container">
     <section
       id="greeting"
