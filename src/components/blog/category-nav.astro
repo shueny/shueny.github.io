@@ -1,0 +1,35 @@
+---
+import { categorySlug } from '@/lib/blog';
+
+interface Props {
+  categories: { name: string; count: number }[];
+  active?: string;
+}
+
+const { categories, active } = Astro.props;
+const base = 'px-4 py-2 rounded-full text-sm font-medium border transition-colors';
+const on = 'bg-custom-primary text-white border-custom-primary';
+const off = 'bg-white/70 text-custom-secondary border-stone-200 hover:border-custom-accent hover:text-custom-accent';
+---
+
+<nav aria-label="Blog categories" class="mb-12">
+  <ul class="flex flex-wrap gap-2">
+    <li>
+      <a href="/blog/" class:list={[base, active ? off : on]} aria-current={active ? undefined : 'page'}>All</a>
+    </li>
+    {categories.map(({ name, count }) => {
+      const isActive = active === categorySlug(name);
+      return (
+        <li>
+          <a
+            href={`/blog/category/${categorySlug(name)}/`}
+            class:list={[base, isActive ? on : off]}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {name} <span class="opacity-60 ml-1">{count}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>

@@ -887,17 +887,17 @@ export const translations: Record<Language, Translations> = {
     cookieConsent: {
       title: 'Cookie Preferences',
       description:
-        'We use cookies to enhance your browsing experience and analyze site traffic. You can choose to accept all cookies or customize your preferences.',
+        'With your consent, this site uses Google Analytics and Microsoft Clarity to measure visits and see how pages are used. Nothing is loaded until you accept. You can change your choice at any time under “Cookie Settings” in the footer.',
       customize: 'Customize',
       rejectAll: 'Reject All',
       acceptAll: 'Accept All',
       cookieSettings: 'Cookie Settings',
       necessaryCookies: 'Necessary Cookies',
-      necessaryCookiesDesc: 'Required for the website to function properly',
+      necessaryCookiesDesc: 'Remember your language and this cookie choice in your browser. No tracking, nothing sent to third parties.',
       alwaysActive: 'Always Active',
       analyticsCookies: 'Analytics Cookies',
       analyticsCookiesDesc:
-        'Help us understand how visitors interact with our website by collecting and reporting information anonymously (Google Analytics)',
+        'Google Analytics (visit statistics) and Microsoft Clarity (heatmaps and session recordings). Both set cookies and may transfer data to the USA (EU-US Data Privacy Framework). Off unless you turn it on.',
       savePreferences: 'Save Preferences',
       cancel: 'Cancel',
     },
@@ -1581,18 +1581,18 @@ export const translations: Record<Language, Translations> = {
     cookieConsent: {
       title: 'Cookie-Einstellungen',
       description:
-        'Wir verwenden Cookies, um Ihr Browsing-Erlebnis zu verbessern und den Website-Traffic zu analysieren. Sie können alle Cookies akzeptieren oder Ihre Einstellungen anpassen.',
+        'Mit Ihrer Einwilligung nutzt diese Website Google Analytics und Microsoft Clarity, um Besuche zu messen und zu sehen, wie Seiten genutzt werden. Vor Ihrer Zustimmung wird nichts davon geladen. Sie können Ihre Wahl jederzeit unter „Cookie-Einstellungen“ in der Fußzeile ändern.',
       customize: 'Anpassen',
       rejectAll: 'Alle ablehnen',
       acceptAll: 'Alle akzeptieren',
       cookieSettings: 'Cookie-Einstellungen',
       necessaryCookies: 'Notwendige Cookies',
       necessaryCookiesDesc:
-        'Erforderlich für die ordnungsgemäße Funktion der Website',
+        'Speichern Ihre Sprache und diese Cookie-Auswahl in Ihrem Browser. Kein Tracking, keine Übermittlung an Dritte.',
       alwaysActive: 'Immer aktiv',
       analyticsCookies: 'Analyse-Cookies',
       analyticsCookiesDesc:
-        'Helfen uns zu verstehen, wie Besucher mit unserer Website interagieren, indem sie Informationen anonym sammeln und melden (Google Analytics)',
+        'Google Analytics (Besuchsstatistik) und Microsoft Clarity (Heatmaps und Sitzungsaufzeichnungen). Beide setzen Cookies und können Daten in die USA übermitteln (EU-US Data Privacy Framework). Nur aktiv, wenn Sie es einschalten.',
       savePreferences: 'Einstellungen speichern',
       cancel: 'Abbrechen',
     },
@@ -2262,17 +2262,17 @@ export const translations: Record<Language, Translations> = {
     cookieConsent: {
       title: 'Cookie 偏好設定',
       description:
-        '我們使用 Cookie 來增強您的瀏覽體驗並分析網站流量。您可以選擇接受所有 Cookie 或自訂您的偏好設定。',
+        '經您同意後，本網站會使用 Google Analytics 和 Microsoft Clarity 統計造訪並了解頁面的使用情形。您同意之前不會載入任何追蹤程式。您隨時可以在頁尾的「Cookie 設定」更改選擇。',
       customize: '自訂',
       rejectAll: '全部拒絕',
       acceptAll: '全部接受',
       cookieSettings: 'Cookie 設定',
       necessaryCookies: '必要 Cookie',
-      necessaryCookiesDesc: '網站正常運作所必需',
+      necessaryCookiesDesc: '在您的瀏覽器記住語言與這次的 Cookie 選擇。不追蹤，也不傳給第三方。',
       alwaysActive: '始終啟用',
       analyticsCookies: '分析 Cookie',
       analyticsCookiesDesc:
-        '幫助我們了解訪客如何與網站互動，透過匿名收集和報告資訊（Google Analytics）',
+        'Google Analytics（造訪統計）與 Microsoft Clarity（熱點圖與操作錄影）。兩者都會設定 Cookie，資料可能傳輸至美國（EU-US Data Privacy Framework）。預設關閉，開啟後才啟用。',
       savePreferences: '儲存偏好設定',
       cancel: '取消',
     },

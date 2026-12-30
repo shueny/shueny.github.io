@@ -1,31 +1,26 @@
 ---
 import BlogPostLayout from '@/layouts/blog-post.astro';
 import BlogLanguageSwitcher from '@/components/BlogLanguageSwitcher';
-import "@/styles/globals.css";
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getPublishedPosts, type BlogPost } from '@/lib/blog';
 import { MULTILINGUAL_POSTS } from '@/lib/multilingual-posts';
 
 export async function getStaticPaths() {
-    const posts = await getCollection('blog');
-    return posts.map((post: CollectionEntry<'blog'>) => ({
-        params: { slug: post.slug },
-        props: post,
-    }));
+  // Drafts are not built in production, so they can't be crawled or indexed.
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
 }
 
-type Props = CollectionEntry<'blog'>;
-
-const post = Astro.props;
-const { Content } = await post.render();
-
-const slug = post.slug;
-const isMultilingual = MULTILINGUAL_POSTS[slug] !== undefined;
-
+const { post } = Astro.props as { post: BlogPost };
+const { Content, headings } = await post.render();
+const isMultilingual = MULTILINGUAL_POSTS[post.slug] !== undefined;
 ---
 
-<BlogPostLayout {...post.data} slug={post.slug}>
+<BlogPostLayout post={post} headings={headings}>
   {isMultilingual ? (
-    <BlogLanguageSwitcher client:load slug={slug}>
+    <BlogLanguageSwitcher client:load slug={post.slug}>
       <Content />
     </BlogLanguageSwitcher>
   ) : (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { OPEN_SETTINGS_EVENT, readConsent, saveConsent } from '../lib/consent';
 
 interface CookiePreferences {
   necessary: boolean;
@@ -15,97 +16,35 @@ const CookieConsent: React.FC = () => {
     analytics: false,
   });
 
+  // Analytics loading lives in consent-analytics.astro; this component only
+  // records the choice (src/lib/consent.ts) and lets the visitor change it.
   useEffect(() => {
-    // Check if user has already made a choice
-    const consent = localStorage.getItem('cookieConsent');
-    if (!consent) {
-      // Show banner after a short delay
-      setTimeout(() => setShowBanner(true), 1000);
+    const saved = readConsent();
+    if (saved) {
+      setPreferences({ necessary: true, analytics: saved.analytics });
     } else {
-      const savedPreferences = JSON.parse(consent);
-      setPreferences(savedPreferences);
-      // Load analytics if user previously consented
-      if (savedPreferences.analytics) {
-        loadGoogleAnalytics();
-      }
+      setShowBanner(true);
     }
+
+    const open = () => {
+      const current = readConsent();
+      setPreferences({ necessary: true, analytics: current?.analytics === true });
+      setShowSettings(true);
+    };
+    window.addEventListener(OPEN_SETTINGS_EVENT, open);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, open);
   }, []);
 
-  const loadGoogleAnalytics = () => {
-    // Only load if not already loaded
-    if (window.gtag) return;
-
-    // Get Google Analytics ID from environment variable or use placeholder
-    // Set VITE_GA_MEASUREMENT_ID in your .env file
-    const GA_MEASUREMENT_ID =
-      import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-XXXXXXXXXX';
-
-    // Don't load if using placeholder
-    if (GA_MEASUREMENT_ID === 'G-XXXXXXXXXX') {
-      console.warn(
-        'Google Analytics ID not configured. Set VITE_GA_MEASUREMENT_ID in .env file.'
-      );
-      return;
-    }
-
-    // Load gtag.js
-    const script1 = document.createElement('script');
-    script1.async = true;
-    script1.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-    document.head.appendChild(script1);
-
-    // Initialize gtag
-    const dataLayer = (window.dataLayer = window.dataLayer || []);
-    function gtag(...args: any[]) {
-      dataLayer.push(args);
-    }
-    window.gtag = gtag;
-
-    gtag('js', new Date());
-    gtag('config', GA_MEASUREMENT_ID, {
-      anonymize_ip: true, // GDPR compliance
-    });
-  };
-
-  const handleAcceptAll = () => {
-    const newPreferences = {
-      necessary: true,
-      analytics: true,
-    };
-    setPreferences(newPreferences);
-    localStorage.setItem('cookieConsent', JSON.stringify(newPreferences));
-    setShowBanner(false);
-    setShowSettings(false);
-    loadGoogleAnalytics();
-  };
-
-  const handleRejectAll = () => {
-    const newPreferences = {
-      necessary: true,
-      analytics: false,
-    };
-    setPreferences(newPreferences);
-    localStorage.setItem('cookieConsent', JSON.stringify(newPreferences));
+  const decide = (analytics: boolean) => {
+    saveConsent(analytics);
+    setPreferences({ necessary: true, analytics });
     setShowBanner(false);
     setShowSettings(false);
   };
 
-  const handleSavePreferences = () => {
-    localStorage.setItem('cookieConsent', JSON.stringify(preferences));
-    setShowBanner(false);
-    setShowSettings(false);
-
-    if (preferences.analytics) {
-      loadGoogleAnalytics();
-    } else {
-      // Remove analytics if user disabled it
-      if (window.gtag) {
-        // Disable Google Analytics
-        window.gtag = undefined;
-        window.dataLayer = [];
-      }
-    }
-  };
+  const handleAcceptAll = () => decide(true);
+  const handleRejectAll = () => decide(false);
+  const handleSavePreferences = () => decide(preferences.analytics);
 
   const toggleAnalytics = () => {
     setPreferences((prev) => ({
@@ -120,7 +59,7 @@ const CookieConsent: React.FC = () => {
     <>
       {/* Cookie Banner */}
       {showBanner && !showSettings && (
-        <div className="fixed bottom-0 left-0 right-0 z-[200] p-4 md:p-6">
+        <div className="fixed bottom-0 left-0 right-0 z-[200] p-4 md:p-6" role="region" aria-label={t.cookieConsent.title}>
           <div className="container mx-auto max-w-4xl">
             <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-stone-200 p-6 md:p-8">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -166,12 +105,14 @@ const CookieConsent: React.FC = () => {
             className="absolute inset-0 bg-stone-900/60 backdrop-blur-sm"
             onClick={() => setShowSettings(false)}
           ></div>
-          <div className="relative w-full max-w-2xl bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-stone-200 p-6 md:p-8 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label={t.cookieConsent.cookieSettings} className="relative w-full max-w-2xl bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-stone-200 p-6 md:p-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-primary">
                 {t.cookieConsent.cookieSettings}
               </h2>
               <button
+                type="button"
+                aria-label={t.cookieConsent.cancel}
                 onClick={() => setShowSettings(false)}
                 className="p-2 hover:bg-stone-100 rounded-full transition-colors"
               >
@@ -222,6 +163,10 @@ const CookieConsent: React.FC = () => {
                     </p>
                   </div>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={preferences.analytics}
+                    aria-label={t.cookieConsent.analyticsCookies}
                     onClick={toggleAnalytics}
                     className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 ml-4 ${
                       preferences.analytics ? 'bg-accent' : 'bg-stone-300'
@@ -260,13 +205,5 @@ const CookieConsent: React.FC = () => {
     </>
   );
 };
-
-// Extend Window interface for TypeScript
-declare global {
-  interface Window {
-    gtag?: (...args: any[]) => void;
-    dataLayer?: any[];
-  }
-}
 
 export default CookieConsent;

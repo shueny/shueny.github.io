@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "deploy": "pnpm build && pnpm dlx gh-pages -d dist -t true",
-    "test:performance": "node scripts/test-performance.js"
+    "test:performance": "node scripts/test-performance.js",
+    "test:smoke": "node scripts/smoke-e2e.cjs"
   },
   "packageManager": "pnpm@8.15.4",
   "dependencies": {

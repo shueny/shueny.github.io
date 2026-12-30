@@ -1,142 +1,89 @@
 ---
-import { getPosts } from "@/lib/fetchers";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import Clarity from "@/components/analytics/clarity.astro";
-import "@/styles/globals.css";
+import BlogShell from '@/layouts/blog-shell.astro';
+import PostCard from '@/components/blog/post-card.astro';
+import CategoryNav from '@/components/blog/category-nav.astro';
+import LangFilter from '@/components/blog/lang-filter.astro';
+import { getPublishedPosts, type BlogLang } from '@/lib/blog';
+import { siteConfig } from '@/config/site';
 
-// 1. 取得所有文章
-const allPosts = await getPosts();
+const posts = await getPublishedPosts();
 
-// 2. 應用 Draft 過濾邏輯
-const posts = allPosts.filter((post) => {
-  // 如果是生產環境 (Build/Production)，且文章標記為 draft，則過濾掉 (回傳 false)
-  if (import.meta.env.PROD && post.data.draft) {
-    return false;
-  }
-  // 其他情況 (開發環境 或 非 draft) 則保留
-  return true;
-});
+// Newest post per language is featured on top; the rest go in the grid.
+const LANGS: BlogLang[] = ['en', 'zh', 'de'];
+const featured = LANGS.map((lang) => posts.find((p) => p.data.lang === lang)).filter(
+  (p): p is (typeof posts)[number] => Boolean(p)
+);
+const featuredSlugs = new Set(featured.map((p) => p.slug));
+const rest = posts.filter((p) => !featuredSlugs.has(p.slug));
+
+const categoryCounts = new Map<string, number>();
+for (const p of posts) categoryCounts.set(p.data.category, (categoryCounts.get(p.data.category) ?? 0) + 1);
+const categories = [...categoryCounts].map(([name, count]) => ({ name, count }));
+
+const description =
+  'Technical writing by Shueny Wang: frontend architecture, web performance, security, SEO for AI search and product case studies — in English, 中文 and Deutsch.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  '@id': `${siteConfig.url}blog/#blog`,
+  name: 'Shueny — Engineering Blog',
+  description,
+  url: `${siteConfig.url}blog/`,
+  inLanguage: ['en', 'zh-Hant', 'de'],
+  author: { '@type': 'Person', name: siteConfig.author, url: siteConfig.url },
+  blogPost: posts.slice(0, 20).map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.data.title,
+    url: `${siteConfig.url}blog/${p.slug}/`,
+    datePublished: p.data.pubDate.toISOString(),
+    inLanguage: p.data.lang,
+  })),
+};
+
+const copy = {
+  en: { eyebrow: 'Engineering & Insights', title: 'Writing', lead: 'Notes on frontend architecture, performance, security and AI — with the numbers and code attached.', latest: 'Latest', all: 'All posts' },
+  zh: { eyebrow: '技術分享', title: '技術寫作', lead: '前端架構、效能、資安與 AI 的實戰筆記——附上數據與程式碼。', latest: '最新文章', all: '所有文章' },
+  de: { eyebrow: 'Engineering & Insights', title: 'Schreiben', lead: 'Notizen zu Frontend-Architektur, Performance, Sicherheit und KI — mit Zahlen und Code.', latest: 'Neu', all: 'Alle Beiträge' },
+};
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Blog | Shueny</title>
-    {/* Set the active blog language before paint so cards don't flash all locales */}
-    <script is:inline>
-      document.documentElement.setAttribute(
-        'data-blog-lang',
-        (localStorage.getItem('language') || 'EN').toLowerCase()
-      );
-    </script>
-    <style is:global>
-      html[data-blog-lang='en'] [data-blog-card]:not([data-lang='en']),
-      html[data-blog-lang='zh'] [data-blog-card]:not([data-lang='zh']),
-      html[data-blog-lang='de'] [data-blog-card]:not([data-lang='de']) {
-        display: none !important;
-      }
-    </style>
-    <!-- Microsoft Clarity -->
-    <Clarity />
-  </head>
-  
-  <body class="bg-surface text-custom-primary font-sans antialiased selection:bg-orange-100 selection:text-custom-accent">
-    
-    <Navbar client:load />
+<BlogShell title="Blog — Frontend, Performance & AI" description={description} jsonLd={jsonLd}>
+  <LangFilter slot="head" />
 
-    <main class="pt-32 pb-24 min-h-screen container mx-auto px-6 md:px-12">
-      {/* 頁面標題區塊 */}
-      <div class="max-w-3xl mb-16 animate-fade-in-up">
-        <span class="text-custom-accent font-bold tracking-widest text-xs uppercase mb-3 block">
-          Engineering & Insights
-        </span>
-        <h1 class="text-4xl md:text-6xl font-serif font-bold text-custom-primary mb-6">
-          Writing
-        </h1>
-        <p class="text-custom-secondary text-lg font-light leading-relaxed max-w-xl">
-          Thoughts on frontend architecture, AI integration, and building scalable systems.
-        </p>
+  <div class="container mx-auto px-6 md:px-12">
+    <header class="max-w-3xl mb-10 animate-fade-in-up">
+      {LANGS.map((l) => (
+        <div data-lang-only={l}>
+          <span class="text-custom-accent font-bold tracking-widest text-xs uppercase mb-3 block">{copy[l].eyebrow}</span>
+          {l === 'en' ? (
+            <h1 class="text-4xl md:text-6xl font-serif font-bold text-custom-primary mb-6">{copy[l].title}</h1>
+          ) : (
+            <p class="text-4xl md:text-6xl font-serif font-bold text-custom-primary mb-6" aria-hidden="true">{copy[l].title}</p>
+          )}
+          <p class="text-custom-secondary text-lg font-light leading-relaxed max-w-xl">{copy[l].lead}</p>
+        </div>
+      ))}
+      <a href="/rss.xml" class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-custom-secondary hover:text-custom-accent transition-colors">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.18 15.64a2.18 2.18 0 1 1 0 4.36 2.18 2.18 0 0 1 0-4.36zM4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44zm0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/></svg>
+        RSS
+      </a>
+    </header>
+
+    <CategoryNav categories={categories} />
+
+    {featured.length > 0 && (
+      <section aria-labelledby="latest-heading" class="mb-16 pb-16 border-b border-custom-muted/40 animate-fade-in-up delay-100">
+        <h2 id="latest-heading" class="sr-only">Latest post</h2>
+        {featured.map((post) => <PostCard post={post} variant="featured" />)}
+      </section>
+    )}
+
+    <section aria-labelledby="all-heading">
+      <h2 id="all-heading" class="sr-only">All posts</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+        {rest.map((post) => <PostCard post={post} headingLevel="h3" />)}
       </div>
-
-      {/* 文章列表 Grid */}
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 border-t border-custom-muted/40 pt-12 animate-fade-in-up delay-100">
-        {posts.map((post) => (
-          <a href={`/blog/${post.slug}`} data-blog-card data-lang={post.data.lang} class="group flex flex-col h-full relative">
-            
-            {/* 🛠️ 開發模式提示：如果是 Draft，在卡片上顯示標籤方便識別 */}
-            {post.data.draft && (
-              <span class="absolute top-2 right-2 z-10 bg-yellow-400 text-stone-900 text-[10px] font-bold px-2 py-1 rounded shadow-sm">
-                DRAFT
-              </span>
-            )}
-
-            {/* 圖片區塊 */}
-            {post.data.cover && (
-              <div class="aspect-[16/10] overflow-hidden rounded-lg mb-6 bg-stone-100 shadow-sm border border-stone-100/50">
-                <img 
-                  src={post.data.cover} 
-                  alt={post.data.title} 
-                  class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
-                />
-              </div>
-            )}
-            
-            {/* 文字資訊 */}
-            <div class="flex flex-col flex-grow">
-              <div class="flex items-center gap-3 mb-3 text-xs font-medium uppercase tracking-wider text-custom-secondary/60">
-                <time datetime={post.data.pubDate.toISOString()}>
-                  {post.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                </time>
-                {post.data.category && (
-                  <>
-                    <span class="w-1 h-1 rounded-full bg-custom-accent/60"></span>
-                    <span class="text-custom-accent">{post.data.category}</span>
-                  </>
-                )}
-              </div>
-              
-              <h2 class="text-2xl font-serif font-bold text-custom-primary mb-3 group-hover:text-custom-accent transition-colors leading-tight">
-                {post.data.title}
-              </h2>
-              
-              {post.data.description && (
-                <p class="text-custom-secondary font-light leading-relaxed line-clamp-3 text-sm">
-                  {post.data.description}
-                </p>
-              )}
-            </div>
-          </a>
-        ))}
-      </div>
-    </main>
-
-    <Footer client:visible />
-
-    {/* Keep the blog list in sync with the active language (live switch + empty-state fallback) */}
-    <script is:inline>
-      (function () {
-        function apply() {
-          var lang = (localStorage.getItem('language') || 'EN').toLowerCase();
-          var cards = document.querySelectorAll('[data-blog-card]');
-          var hasMatch = Array.prototype.some.call(cards, function (c) {
-            return c.getAttribute('data-lang') === lang;
-          });
-          // If no post exists in the active language, show all rather than an empty page.
-          if (hasMatch) {
-            document.documentElement.setAttribute('data-blog-lang', lang);
-          } else {
-            document.documentElement.removeAttribute('data-blog-lang');
-          }
-        }
-        apply();
-        window.addEventListener('languagechange', apply);
-        window.addEventListener('storage', function (e) {
-          if (e.key === 'language') apply();
-        });
-        document.addEventListener('astro:after-swap', apply);
-      })();
-    </script>
-  </body>
-</html>
+    </section>
+  </div>
+</BlogShell>
