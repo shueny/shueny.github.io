@@ -2,7 +2,7 @@ import type { SidebarNavItem, SiteConfig } from '@/types';
 
 export const siteConfig: SiteConfig = {
   name: 'Shueny',
-  description: 'Shueny Wang | Senior Frontend Engineer · AI Solutions Builder',
+  description: 'Shueny Wang | Fullstack Product Engineer · AI Solutions Builder',
   url: 'https://shueny.github.io/',
   ogImage: 'https://shueny.github.io/og-image.png',
   author: 'Shueny Wang',

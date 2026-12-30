@@ -255,7 +255,7 @@ export const translations: Record<Language, Translations> = {
       location:
         'Based in Germany (CET) | Available for Hybrid (Ulm) & Global Remote',
       locationMobile: 'Germany (CET) | Hybrid & Remote',
-      title1: 'Senior Frontend Engineer',
+      title1: 'Fullstack Product Engineer',
       title2: 'Shueny Wang',
       title3: 'AI Solutions',
       title3Suffix: 'Builder',
@@ -949,7 +949,7 @@ export const translations: Record<Language, Translations> = {
       location:
         'Ansässig in Deutschland (MEZ) | Verfügbar für Hybrid (Ulm) & Global Remote',
       locationMobile: 'Deutschland (MEZ) | Hybrid & Remote',
-      title1: 'Senior Frontend',
+      title1: 'Fullstack Product',
       title2: 'Engineer &',
       title3: 'KI-Lösungen',
       title3Suffix: 'Builder',
@@ -1643,7 +1643,7 @@ export const translations: Record<Language, Translations> = {
     hero: {
       location: '位於德國（中歐時區）| 可進行混合辦公（烏爾姆）與全球遠程合作',
       locationMobile: '德國（中歐時區）| 混合辦公與遠程',
-      title1: '資深前端',
+      title1: '全端產品',
       title2: '工程師 &',
       title3: 'AI 解決方案',
       title3Suffix: '實踐者',
