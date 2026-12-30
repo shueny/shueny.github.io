@@ -38,7 +38,7 @@ const related = getRelatedPosts(post, allPosts);
 const { newer, older } = getAdjacentPosts(post, allPosts);
 
 // Translations of this post that are actually published.
-const publishedSlugs = new Set(allPosts.map((p) => p.slug));
+const publishedSlugs = new Set<string>(allPosts.map((p) => p.slug));
 const alternates = getAlternates(slug).filter((a) => publishedSlugs.has(a.slug));
 const otherLanguages = alternates.filter((a) => a.slug !== slug);
 const hreflang = alternates.length > 1
