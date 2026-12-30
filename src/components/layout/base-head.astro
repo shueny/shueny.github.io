@@ -1,6 +1,11 @@
 ---
 import { siteConfig, isNoindexPath } from "@/config/site";
 import "@/styles/globals.css";
+import "@fontsource/outfit/latin-300.css";
+import "@fontsource/outfit/latin-400.css";
+import "@fontsource/outfit/latin-500.css";
+import "@fontsource/outfit/latin-600.css";
+import "@fontsource/outfit/latin-700.css";
 import { ViewTransitions } from "astro:transitions";
 import { SEO } from "astro-seo";
 import ConsentAnalytics from "@/components/analytics/consent-analytics.astro";
@@ -63,7 +68,7 @@ const pageTitle = title
     color: #1c1917 !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Nunito', 'Noto Sans TC', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Outfit', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
     font-size-adjust: 0.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -100,67 +105,8 @@ const pageTitle = title
 <link rel="manifest" href="https://shueny.github.io/site.webmanifest" />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Preconnect to Google Fonts for faster loading (early DNS resolution) -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-<!-- DNS prefetch for font CDN -->
-<link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-
-<!-- Resource hints for critical path optimization -->
-<link rel="dns-prefetch" href="https://shueny.github.io" />
-
-<!-- Load Google Fonts with font-display=swap to reduce CLS -->
-<!-- Using improved async loading with fallback -->
-<link
-  rel="preload"
-  href="https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;500;600;700;800;900&family=Noto+Sans+TC:wght@100;300;400;500;700;900&display=swap"
-  as="style"
-  onload="this.onload=null;this.rel='stylesheet'"
-/>
-<noscript>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;500;600;700;800;900&family=Noto+Sans+TC:wght@100;300;400;500;700;900&display=swap"
-    rel="stylesheet"
-  />
-</noscript>
-<!-- Fallback for browsers that don't support onload on link tags -->
-<script is:inline>
-  (function() {
-    var link = document.querySelector('link[rel="preload"][as="style"][href*="fonts.googleapis.com"]');
-    if (link && !link.onload) {
-      var fallback = document.createElement('link');
-      fallback.rel = 'stylesheet';
-      fallback.href = link.href;
-      document.head.appendChild(fallback);
-    }
-  })();
-</script>
-<!-- Additional font loading optimizations (non-critical, can load after FCP) -->
-<style is:inline>
-  /* Font loading optimization - prevent CLS */
-  /* These styles complement the critical CSS above */
-  .fonts-loaded {
-    visibility: visible;
-  }
-</style>
-<script is:inline>
-  // Font loading detection to prevent CLS
-  (function() {
-    if ('fonts' in document) {
-      Promise.all([
-        document.fonts.load('400 1em Nunito'),
-        document.fonts.load('400 1em "Noto Sans TC"')
-      ]).then(function() {
-        document.documentElement.classList.add('fonts-loaded');
-        document.documentElement.classList.remove('fonts-loading');
-      });
-    } else {
-      // Fallback for browsers without Font Loading API
-      document.documentElement.classList.add('fonts-loaded');
-    }
-  })();
-</script>
+<!-- Fonts are self-hosted (@fontsource): loading them from Google would send
+     every visitor's IP address to Google before consent (LG München, 2022). -->
 
 <!-- SEO Component -->
 <SEO
