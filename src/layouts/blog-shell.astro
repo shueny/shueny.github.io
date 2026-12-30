@@ -7,6 +7,7 @@ import type { ComponentProps } from 'astro/types';
 import SeoHead from '@/components/seo/seo-head.astro';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import CookieConsentIsland from '@/components/islands/CookieConsentIsland';
 import '@/styles/globals.css';
 
 type Props = ComponentProps<typeof SeoHead> & { htmlLang?: string };
@@ -31,5 +32,6 @@ const { htmlLang = 'en', ...seo } = Astro.props;
       <slot />
     </main>
     <Footer client:visible />
+    <CookieConsentIsland client:idle />
   </body>
 </html>

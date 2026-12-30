@@ -38,10 +38,10 @@ const Impressum: React.FC = () => {
               <p>
                 <strong>Email:</strong>{' '}
                 <a
-                  href="mailto:shueny@example.com"
+                  href="mailto:shuenyw@gmail.com"
                   className="text-accent hover:text-orange-700 transition-colors underline-offset-4 hover:underline"
                 >
-                  shueny@example.com
+                  shuenyw@gmail.com
                 </a>
               </p>
               <p className="text-sm text-stone-500 italic">

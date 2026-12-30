@@ -89,7 +89,7 @@ export default defineConfig({
           // Aggressive tree-shaking, except for modules whose whole job is a side
           // effect (Microsoft Clarity injects its tracking script on init).
           moduleSideEffects: (id) =>
-            id.includes('@microsoft/clarity') || id.includes('analytics/clarity.astro'),
+            id.includes('@microsoft/clarity') || id.includes('analytics/consent-analytics.astro'),
           propertyReadSideEffects: false,
           tryCatchDeoptimization: false,
         },

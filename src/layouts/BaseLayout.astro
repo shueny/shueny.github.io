@@ -13,7 +13,8 @@ import '@fontsource/playfair-display/latin-700.css';
 
 import { SEO } from "astro-seo";
 import { siteConfig } from "@/config/site";
-import Clarity from "@/components/analytics/clarity.astro";
+import ConsentAnalytics from "@/components/analytics/consent-analytics.astro";
+import CookieConsentIsland from "@/components/islands/CookieConsentIsland";
 
 interface Props {
   title?: string
@@ -170,19 +171,11 @@ const imageURL = image.startsWith("http")
         }
       ]
     })} />
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-T8S9M00FCN" is:inline></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-T8S9M00FCN');
-    </script>
-    <!-- Microsoft Clarity -->
-    <Clarity />
+    <ConsentAnalytics />
   </head>
   <body class="text-stone-900 antialiased overflow-x-hidden">
     <slot />
+    <CookieConsentIsland client:idle />
     <style is:global>
       /* Smooth Scrolling & Custom Selection */
       ::selection {

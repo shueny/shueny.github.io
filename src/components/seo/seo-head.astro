@@ -16,7 +16,7 @@ import '@fontsource/playfair-display/latin-400.css';
 import '@fontsource/playfair-display/latin-400-italic.css';
 import '@fontsource/playfair-display/latin-700.css';
 import { siteConfig } from '@/config/site';
-import Clarity from '@/components/analytics/clarity.astro';
+import ConsentAnalytics from '@/components/analytics/consent-analytics.astro';
 import { absoluteUrl } from '@/lib/blog';
 
 interface Props {
@@ -102,12 +102,4 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
 {ldList.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
 
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-T8S9M00FCN" is:inline></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-T8S9M00FCN');
-</script>
-<Clarity />
+<ConsentAnalytics />

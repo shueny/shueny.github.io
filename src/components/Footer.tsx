@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import ImpressumModal from './ImpressumModal';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
-import { useLanguage, LanguageProvider } from '../contexts/LanguageContext'; // 👈 1. 確保引入 LanguageProvider
+import { useLanguage, LanguageProvider } from '../contexts/LanguageContext';
+import { openCookieSettings } from '../lib/consent'; // 👈 1. 確保引入 LanguageProvider
 
 // 2. 將原本的 Footer 邏輯改名為 "FooterContent"
 const FooterContent: React.FC = () => {
@@ -20,7 +21,7 @@ const FooterContent: React.FC = () => {
                 © {currentYear} {t.footer.copyright}.{' '}
                 {t.footer.allRightsReserved}.
               </p>
-              <div className="flex gap-4">
+              <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
                 <button
                   onClick={() => setShowImpressum(true)}
                   className="hover:text-accent transition-colors duration-300 underline-offset-4 hover:underline"
@@ -33,6 +34,14 @@ const FooterContent: React.FC = () => {
                   className="hover:text-accent transition-colors duration-300 underline-offset-4 hover:underline"
                 >
                   {t.footer.privacyPolicy}
+                </button>
+                <span className="text-stone-600">|</span>
+                <button
+                  type="button"
+                  onClick={openCookieSettings}
+                  className="hover:text-accent transition-colors duration-300 underline-offset-4 hover:underline"
+                >
+                  {t.cookieConsent.cookieSettings}
                 </button>
               </div>
             </div>
