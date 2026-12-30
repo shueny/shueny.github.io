@@ -13,8 +13,7 @@ for(const path of pages){const p=await newPage();await p.goto(BASE+path);await p
  t(`no trackers before consent ${path}`,p._t.size===0,[...p._t].join(','));
  t(`no Google Fonts ${path}`,p._f.size===0,[...p._f].join(','));
  let shown=true;try{await p.getByRole('button',{name:/Reject All/i}).waitFor({timeout:8000})}catch{shown=false}t(`banner shown ${path}`,shown);
- // /portfolio has a pre-existing hydration error (React #418/#423/#425, identical on main).
- const errs=path==='/portfolio/'?p._e.filter(m=>!/#(418|423|425)/.test(m)):p._e;t(`no page errors ${path}`,errs.length===0,errs[0]);await p.context().close();}
+ t(`no page errors ${path}`,p._e.length===0,p._e[0]);await p.context().close();}
 // reject
 let p=await newPage();await p.goto(BASE+'/');await p.waitForTimeout(1500);await p.getByRole('button',{name:/Reject All/i}).click();await p.goto(BASE+'/blog/');await p.waitForTimeout(2000);
 t('reject: no trackers on next page',p._t.size===0);t('reject: banner not shown again',await p.getByRole('button',{name:/Reject All/i}).count()===0);await p.context().close();
