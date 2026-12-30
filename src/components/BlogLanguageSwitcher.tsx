@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useLanguage } from '../contexts/LanguageContext';
-import { LanguageProvider } from '../contexts/LanguageContext';
+import React, { useEffect } from 'react';
+import { useLanguage, LanguageProvider } from '../contexts/LanguageContext';
+import type { Language } from '../i18n/translations';
 import { MULTILINGUAL_POSTS } from '../lib/multilingual-posts';
 
 interface BlogLanguageSwitcherProps {
@@ -12,112 +12,34 @@ const BlogLanguageSwitcherContent: React.FC<BlogLanguageSwitcherProps> = ({
   slug,
   children,
 }) => {
-  const { language } = useLanguage();
-  const [mounted, setMounted] = useState(false);
-  const redirectingRef = useRef(false);
-  const lastLanguageRef = useRef<string | null>(null);
-  const lastSlugRef = useRef<string | null>(null);
+  const { setLanguage } = useLanguage();
 
   useEffect(() => {
-    setMounted(true);
-    // Initialize refs
-    lastLanguageRef.current = language;
-    lastSlugRef.current = slug;
-  }, []);
+    const variants = MULTILINGUAL_POSTS[slug];
+    if (!variants) return;
 
-  // Function to check and redirect
-  const checkAndRedirect = React.useCallback((currentSlug: string, currentLanguage: typeof language) => {
-    if (redirectingRef.current) return;
+    // The URL decides the language of a translated post, so that the navbar
+    // matches what the visitor is reading (also on a first visit or a shared link).
+    const own = (['en', 'zh', 'de'] as const).find((key) => variants[key] === slug);
+    if (own) setLanguage(own.toUpperCase() as Language);
 
-    const postConfig = MULTILINGUAL_POSTS[currentSlug];
-    if (!postConfig) {
-      return;
-    }
-
-    // Determine target slug based on language
-    let targetSlug: string | null = null;
-    if (currentLanguage === 'ZH' && postConfig.zh) {
-      targetSlug = postConfig.zh;
-    } else if (currentLanguage === 'DE' && postConfig.de) {
-      targetSlug = postConfig.de;
-    } else if (currentLanguage === 'EN' && postConfig.en) {
-      targetSlug = postConfig.en;
-    }
-
-    // Only redirect if we need to switch to a different slug
-    if (targetSlug && targetSlug !== currentSlug) {
-      redirectingRef.current = true;
-      // Use href instead of replace to allow browser navigation
-      window.location.href = `/blog/${targetSlug}`;
-    }
-  }, []);
-
-  // Listen to language changes (both from localStorage and custom events)
-  useEffect(() => {
-    if (!mounted) return;
-
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'language' && e.newValue) {
-        // Language changed in another tab
-        const newLanguage = e.newValue as typeof language;
-        const currentSlug = lastSlugRef.current || slug;
-        if (newLanguage !== lastLanguageRef.current) {
-          lastLanguageRef.current = newLanguage;
-          checkAndRedirect(currentSlug, newLanguage);
-        }
-      }
-    };
-
-    // Listen to custom event for same-tab language changes
+    // Picking a language in the navbar goes to that variant of the post
     const handleLanguageChange = (e: Event) => {
-      const customEvent = e as CustomEvent<typeof language>;
-      const newLanguage = customEvent.detail;
-      const currentSlug = lastSlugRef.current || slug;
-      if (newLanguage && newLanguage !== lastLanguageRef.current) {
-        lastLanguageRef.current = newLanguage;
-        checkAndRedirect(currentSlug, newLanguage);
-      }
+      const picked = (e as CustomEvent<Language>).detail;
+      const target = variants[picked.toLowerCase() as keyof typeof variants];
+      if (target && target !== slug) window.location.href = `/blog/${target}/`;
     };
-
-    window.addEventListener('storage', handleStorageChange);
     window.addEventListener('languagechange', handleLanguageChange);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('languagechange', handleLanguageChange);
-    };
-  }, [mounted, slug, checkAndRedirect]);
-
-  // Check and redirect when language or slug changes
-  useEffect(() => {
-    if (!mounted) return;
-
-    // Check if language or slug changed
-    const languageChanged = language !== lastLanguageRef.current;
-    const slugChanged = slug !== lastSlugRef.current;
-
-    if (languageChanged || slugChanged) {
-      checkAndRedirect(slug, language);
-      lastLanguageRef.current = language;
-      lastSlugRef.current = slug;
-    }
-  }, [slug, language, mounted, checkAndRedirect]);
-
-  // Show default content while determining language or if not multilingual
-  if (redirectingRef.current) {
-    return null; // Don't render content while redirecting
-  }
+    return () => window.removeEventListener('languagechange', handleLanguageChange);
+  }, [slug]);
 
   return <>{children}</>;
 };
 
-const BlogLanguageSwitcher: React.FC<BlogLanguageSwitcherProps> = (props) => {
-  return (
-    <LanguageProvider>
-      <BlogLanguageSwitcherContent {...props} />
-    </LanguageProvider>
-  );
-};
+const BlogLanguageSwitcher: React.FC<BlogLanguageSwitcherProps> = (props) => (
+  <LanguageProvider>
+    <BlogLanguageSwitcherContent {...props} />
+  </LanguageProvider>
+);
 
 export default BlogLanguageSwitcher;
-

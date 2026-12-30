@@ -515,6 +515,36 @@ export const translations: Record<Language, Translations> = {
       showingOne: '{index} of {total}',
       data: [
         {
+          id: "p-photo3d",
+          title: "Photo 3D — Landscape Parallax in the Browser",
+          description: "Turns one landscape photo into a 2.5D video with a moving camera. AI depth estimation and WebGL2 rendering run entirely on your device; the photo is never uploaded.",
+          problem: "A travel photo is flat and easy to scroll past. Adding depth usually means uploading private pictures to a service. I wanted the effect with everything staying on the device.",
+          solution: "Depth Anything V2 estimates depth in a Web Worker, a WebGL2 shader re-projects the photo as the camera orbits, sways or pushes in, and MediaRecorder saves one loop as a video. If the photo carries GPS data, an offline mini map can be added, only when you ask for it.",
+          techDeepDive: "Occlusion-aware ray marching (nearest hit wins, then linear refinement) keeps subjects intact at depth edges. Gaps uncovered by the camera are filled from a backdrop computed once per photo. The end-to-end tests render a generated scene with unique colours and frozen time, so every frame can be judged by counting pixels.",
+          features: [
+            "Depth estimation in the browser (WebGPU, WASM fallback)",
+            "Orbit, sway and push-in camera moves",
+            "Drag to turn, pinch or wheel to zoom",
+            "One-loop video export (MP4 / WebM)",
+            "Offline mini map, opt-in per photo",
+          ],
+        },
+        {
+          id: "p-scan-inventory",
+          title: "Scan Inventory — Plant Point Clouds to Reviewable Objects",
+          description: "A web platform that streams a 151.9M-point laser scan of an industrial plant in the browser, lists its objects and checks them against the P&ID in a review queue.",
+          problem: "Finding objects in a 3D scan is only half the job. A plant planner needs to know what is there, where it is, whether it matches the P&ID and which results to trust.",
+          solution: "An offline Python pipeline turns the scan into level-of-detail tiles and small JSON files. A React app shows the cloud, inventory, review queue and dashboard over one data interface with two implementations: FastAPI + PostgreSQL, or a static invitation-only demo. The detections come from human annotations in the NORA dataset (CC BY 4.0); no model was trained.",
+          techDeepDive: "Potree octree streaming with a 3M point budget, GPU picking by instance id, Eye-Dome Lighting, OpenAPI-generated types and one contract test suite for both data sources. Detection runs are stored separately from objects, so review decisions can outlive a model version.",
+          features: [
+            "151.9M-point scan streamed in the browser",
+            "Click-to-inspect in 3D and in the table",
+            "45-issue review queue with audit history",
+            "Zone dashboard and CSV export",
+            "Contract tests across API and static data",
+          ],
+        },
+        {
           id: 'p-security-quest',
           title: "Security Quest — Pixel-Art Frontend Security Explainer",
           description:
@@ -1179,6 +1209,36 @@ export const translations: Record<Language, Translations> = {
       showingOne: '{index} von {total}',
       data: [
         {
+          id: "p-photo3d",
+          title: "Photo 3D — Landschafts-Parallaxe im Browser",
+          description: "Macht aus einem Landschaftsfoto ein 2.5D-Video mit fahrender Kamera. KI-Tiefenschätzung und WebGL2-Rendering laufen auf dem eigenen Gerät; das Foto wird nie hochgeladen.",
+          problem: "Ein Reisefoto ist flach und schnell weggewischt. Für Tiefe muss man private Bilder meist irgendwo hochladen. Ich wollte den Effekt, ohne dass etwas das Gerät verlässt.",
+          solution: "Depth Anything V2 schätzt die Tiefe in einem Web Worker, ein WebGL2-Shader projiziert das Foto während der Kamerafahrt neu, MediaRecorder speichert eine Schleife als Video. Bei GPS-Daten lässt sich auf Wunsch eine Offline-Minikarte einblenden.",
+          techDeepDive: "Ray Marching mit korrekter Verdeckung hält Motive an Tiefenkanten intakt. Freigelegte Lücken werden aus einem pro Foto berechneten Backdrop gefüllt. Die End-to-End-Tests rendern eine generierte Szene mit eindeutigen Farben und angehaltener Zeit und zählen Pixel.",
+          features: [
+            "Tiefenschätzung im Browser (WebGPU, WASM-Fallback)",
+            "Kreisen, Schwenken, Heranfahren",
+            "Ziehen zum Drehen, Zoomen per Rad oder Fingern",
+            "Videoexport einer Schleife (MP4 / WebM)",
+            "Offline-Minikarte, pro Foto wählbar",
+          ],
+        },
+        {
+          id: "p-scan-inventory",
+          title: "Scan Inventory — Vom Anlagen-Scan zum prüfbaren Inventar",
+          description: "Web-Plattform, die einen Laserscan mit 151,9 Mio. Punkten im Browser streamt, die Objekte auflistet und in einer Prüfliste mit dem R&I-Fließbild abgleicht.",
+          problem: "Objekte im 3D-Scan zu finden ist nur die halbe Arbeit. Man muss wissen, was wo steht, ob es zum Fließbild passt und welchen Ergebnissen man trauen kann.",
+          solution: "Eine Offline-Pipeline in Python erzeugt Detailstufen-Kacheln und kleine JSON-Dateien. Eine React-App zeigt Punktwolke, Inventar, Prüfliste und Dashboard über eine Datenschnittstelle mit zwei Implementierungen (FastAPI + PostgreSQL oder statische Demo). Die Erkennungen stammen aus manuellen Annotationen des NORA-Datensatzes (CC BY 4.0); es wurde kein Modell trainiert.",
+          techDeepDive: "Potree-Octree-Streaming mit 3 Mio. Punkten Budget, GPU-Picking über Instanz-IDs, Eye-Dome Lighting, aus OpenAPI generierte Typen und eine Contract-Test-Suite für beide Datenquellen.",
+          features: [
+            "151,9 Mio. Punkte im Browser gestreamt",
+            "Auswahl in 3D und in der Tabelle",
+            "Prüfliste mit 45 Punkten und Historie",
+            "Zonen-Dashboard und CSV-Export",
+            "Contract-Tests für API und statische Daten",
+          ],
+        },
+        {
           id: 'p-security-quest',
           title: "Security Quest — Frontend-Sicherheit als Pixel-Art-Abenteuer",
           description:
@@ -1829,6 +1889,36 @@ export const translations: Record<Language, Translations> = {
       showingRange: '第 {from}–{to} 個，共 {total} 個',
       showingOne: '第 {index} 個，共 {total} 個',
       data: [
+        {
+          id: "p-photo3d",
+          title: "Photo 3D — 風景照立體化",
+          description: "把一張風景照變成鏡頭緩慢移動的 2.5D 影片。AI 深度估算與 WebGL2 渲染都在你的裝置上完成，照片不上傳。",
+          problem: "旅行照片是平的，滑過去就忘了。想加上立體感，通常得把私人照片上傳到某個服務。我要同樣的效果，但全部留在裝置上。",
+          solution: "Depth Anything V2 在 Web Worker 估算深度，WebGL2 shader 依環繞、左右、推近的運鏡重新投影畫面，MediaRecorder 錄一圈成影片。照片帶 GPS 時可加上離線小地圖，而且只在你勾選時才放進影片。",
+          techDeepDive: "遮擋正確的 ray marching（最近命中優先，再線性內插）讓主體在深度邊緣保持完整；鏡頭露出的空隙由每張照片預先算好的 backdrop 填補。e2e 用程式產生、顏色唯一、時間固定的場景，每一格畫面都能靠數像素判斷。",
+          features: [
+            "瀏覽器內深度估算（WebGPU，WASM 備援）",
+            "環繞、左右、推近三種運鏡",
+            "拖拉轉動、滾輪或雙指縮放",
+            "錄一圈匯出影片（MP4 / WebM）",
+            "離線小地圖，每張照片自行決定",
+          ],
+        },
+        {
+          id: "p-scan-inventory",
+          title: "Scan Inventory — 工廠點雲到可審核的設備清單",
+          description: "在瀏覽器串流 151.9M 點的工廠雷射掃描，列出物件清單，並用審核佇列比對 P&ID 的 Web 平台。",
+          problem: "在 3D 掃描裡認出物件只做了一半。規劃工程師需要知道現場有什麼、在哪裡、和 P&ID 對不對得上、哪些結果能信。",
+          solution: "離線 Python pipeline 把掃描轉成多層次分塊和小型 JSON；React 前端用一套資料介面、兩種實作（FastAPI + PostgreSQL，或邀請制靜態 demo）呈現點雲、清單、審核佇列與儀表板。偵測結果來自 NORA 資料集的人工標註（CC BY 4.0），沒有訓練模型。",
+          techDeepDive: "Potree octree 串流（300 萬點上限）、以 instance id 做 GPU picking、Eye-Dome Lighting、OpenAPI 產生型別，兩種資料來源跑同一套 contract tests。偵測結果與物件分開儲存，審核決定不會隨模型版本消失。",
+          features: [
+            "瀏覽器串流 151.9M 點掃描",
+            "3D 與表格點選查看",
+            "45 筆審核佇列與歷史紀錄",
+            "分區儀表板與 CSV 匯出",
+            "API 與靜態資料的 contract tests",
+          ],
+        },
         {
           id: 'p-security-quest',
           title: "Security Quest — 像素風前端資安大冒險",
